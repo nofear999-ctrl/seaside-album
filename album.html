@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>바다 풍경 앨범</title>
+<style>
+:root{color-scheme:light;--paper:#f5f3ec;--ink:#222b23;--muted:#51594f}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:system-ui,sans-serif}
+main{width:min(1120px,calc(100% - 40px));margin:clamp(35px,7vw,96px) auto 48px}
+header{display:flex;justify-content:space-between;align-items:end;border-bottom:1px solid #c1c4b9;padding-bottom:20px;margin-bottom:24px}
+h1{font-family:Georgia,"Batang",serif;font-size:clamp(2.5rem,7vw,5rem);font-weight:500;letter-spacing:-.08em;margin:0}
+header p{margin:0 0 6px;color:var(--muted)}
+section{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.photo{position:relative;display:block;overflow:hidden;grid-column:span 2;aspect-ratio:1.52;background:#d5d9ce;border:0;padding:0;cursor:zoom-in}
+.photo:first-child{grid-column:span 4;aspect-ratio:2.48}
+.photo img{width:100%;height:100%;display:block;object-fit:cover;transition:transform .4s}
+.photo:hover img{transform:scale(1.035)}
+button:focus-visible{outline:3px solid #7a9059;outline-offset:3px}
+dialog{width:min(96vw,1240px);max-height:95vh;border:0;padding:12px;background:#171b17;color:white;border-radius:10px}
+dialog::backdrop{background:#111711e8}
+dialog img{display:block;width:100%;height:min(72vh,780px);object-fit:contain}
+.controls{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0}
+.controls button{font:inherit;color:white;background:#343c34;border:0;padding:8px 14px;border-radius:5px;cursor:pointer}
+.controls form{margin:0}
+@media(max-width:600px){section{gap:8px}.photo:first-child{aspect-ratio:1.45}dialog img{height:auto;max-height:72vh}}
+@media(prefers-reduced-motion:reduce){.photo img{transition:none}}
+</style>
+</head>
+<body>
+<main>
+<header><h1>바다 풍경 앨범</h1><p>사진 5장</p></header>
+<section aria-label="사진 목록">
+<button class="photo" type="button" aria-label="1번째 사진 크게 보기"><img src="sunrise.png" alt="동해의 일출"></button>
+<button class="photo" type="button" aria-label="2번째 사진 크게 보기"><img src="turquoise-cove.png" alt="청록색 열대 만" loading="lazy"></button>
+<button class="photo" type="button" aria-label="3번째 사진 크게 보기"><img src="basalt-waves.png" alt="현무암에 부딪히는 파도" loading="lazy"></button>
+<button class="photo" type="button" aria-label="4번째 사진 크게 보기"><img src="sunset.png" alt="노을이 비치는 바다" loading="lazy"></button>
+<button class="photo" type="button" aria-label="5번째 사진 크게 보기"><img src="coastal-cliffs.png" alt="에메랄드빛 바다와 해안 절벽" loading="lazy"></button>
+</section>
+</main>
+<dialog aria-label="사진 크게 보기">
+<div class="controls"><span id="position" aria-live="polite"></span><form method="dialog"><button autofocus>닫기</button></form></div>
+<img id="large" alt="">
+<div class="controls"><button id="prev" type="button">이전 사진</button><button id="next" type="button">다음 사진</button></div>
+</dialog>
+<script>
+const photos = [...document.querySelectorAll('.photo')];
+const viewer = document.querySelector('dialog');
+const large = document.querySelector('#large');
+const position = document.querySelector('#position');
+let selected = 0;
+
+function show(index) {
+  selected = (index + photos.length) % photos.length;
+  const image = photos[selected].querySelector('img');
+  large.src = image.src;
+  large.alt = image.alt;
+  position.textContent = (selected + 1) + ' / ' + photos.length;
+}
+
+photos.forEach((photo, index) => {
+  photo.addEventListener('click', () => {
+    show(index);
+    viewer.showModal();
+  });
+});
+document.querySelector('#prev').addEventListener('click', () => show(selected - 1));
+document.querySelector('#next').addEventListener('click', () => show(selected + 1));
+viewer.addEventListener('keydown', (event) => {
+  if (event.key === 'ArrowLeft') show(selected - 1);
+  if (event.key === 'ArrowRight') show(selected + 1);
+});
+viewer.addEventListener('click', (event) => {
+  if (event.target === viewer) viewer.close();
+});
+</script>
+</body>
+</html>
+
